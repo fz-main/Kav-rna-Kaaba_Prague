@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kavárna Kaaba — Vinohrady, Praha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f5efe6;
+  --espresso: #1a0f07;
+  --caramel: #c8803a;
+  --amber: #e8a94d;
+  --blush: #e8d5c4;
+  --charcoal: #2d2420;
+  --sage: #7a8c6e;
+  --rust: #b85c38;
+  --gold: #d4a843;
+  --warm-white: #faf6f0;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--espresso);
+  color: var(--cream);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CUSTOM CURSOR ─── */
+.cursor {
+  position: fixed; width: 12px; height: 12px;
+  background: var(--caramel); border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  position: fixed; width: 36px; height: 36px;
+  border: 1.5px solid var(--caramel); border-radius: 50%;
+  pointer-events: none; z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: transform 0.25s ease, width 0.3s, height 0.3s;
+}
+body:hover .cursor { opacity: 1; }
+
+/* ─── LOADER ─── */
+#loader {
+  position: fixed; inset: 0;
+  background: var(--espresso);
+  z-index: 10000;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+  animation: loaderOut 0.7s 2.8s forwards cubic-bezier(0.77,0,0.18,1);
+}
+.loader-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 10vw, 7rem);
+  color: var(--cream);
+  letter-spacing: 0.06em;
+  opacity: 0;
+  animation: fadeUp 0.9s 0.3s forwards;
+}
+.loader-sub {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--caramel);
+  opacity: 0;
+  animation: fadeUp 0.9s 0.8s forwards;
+  margin-top: 0.5rem;
+}
+.loader-bar {
+  width: 200px; height: 1px;
+  background: rgba(255,255,255,0.15);
+  margin-top: 2.5rem;
+  position: relative; overflow: hidden;
+}
+.loader-bar::after {
+  content: '';
+  position: absolute; left: -100%; top: 0;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, var(--caramel), var(--amber));
+  animation: barSlide 2s 0.5s forwards ease-in-out;
+}
+.loader-circles {
+  position: absolute; inset: 0;
+  overflow: hidden;
+}
+.loader-circles span {
+  position: absolute; border-radius: 50%;
+  border: 1px solid rgba(200,128,58,0.15);
+  animation: pulseCircle 3s linear infinite;
+}
+.loader-circles span:nth-child(1) { width: 300px; height: 300px; top:50%; left:50%; transform:translate(-50%,-50%); animation-delay:0s; }
+.loader-circles span:nth-child(2) { width: 500px; height: 500px; top:50%; left:50%; transform:translate(-50%,-50%); animation-delay:0.5s; }
+.loader-circles span:nth-child(3) { width: 700px; height: 700px; top:50%; left:50%; transform:translate(-50%,-50%); animation-delay:1s; }
+
+@keyframes pulseCircle {
+  0% { opacity:0; transform:translate(-50%,-50%) scale(0.8); }
+  50% { opacity:0.5; }
+  100% { opacity:0; transform:translate(-50%,-50%) scale(1.1); }
+}
+@keyframes barSlide {
+  0% { left:-100%; } 100% { left:100%; }
+}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes loaderOut {
+  to { opacity:0; pointer-events:none; visibility:hidden; }
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 1.2rem 3rem;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background 0.4s, backdrop-filter 0.4s, padding 0.4s;
+}
+nav.scrolled {
+  background: rgba(26,15,7,0.9);
+  backdrop-filter: blur(20px);
+  padding: 0.8rem 3rem;
+  border-bottom: 1px solid rgba(200,128,58,0.2);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  color: var(--cream);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+}
+.nav-logo span { color: var(--caramel); }
+.nav-links {
+  display: flex; gap: 2.5rem; list-style: none;
+  align-items: center;
+}
+.nav-links a {
+  color: var(--blush);
+  text-decoration: none;
+  font-size: 0.82rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: color 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom: -3px; left: 0; right: 0; height: 1px;
+  background: var(--caramel);
+  transform: scaleX(0); transform-origin: right;
+  transition: transform 0.4s ease;
+}
+.nav-links a:hover { color: var(--amber); }
+.nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+/* Language switcher */
+.lang-switcher {
+  display: flex; gap: 0.5rem; align-items: center;
+}
+.lang-btn {
+  background: none; border: 1px solid rgba(200,128,58,0.4);
+  color: var(--blush); font-size: 0.72rem;
+  letter-spacing: 0.12em; padding: 0.28rem 0.65rem;
+  border-radius: 2px; cursor: pointer;
+  transition: all 0.3s; text-transform: uppercase;
+  font-family: 'DM Sans', sans-serif;
+}
+.lang-btn.active, .lang-btn:hover {
+  background: var(--caramel); color: var(--espresso);
+  border-color: var(--caramel);
+}
+
+/* Hamburger */
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; background: none; border: none; padding: 6px;
+}
+.hamburger span {
+  display: block; width: 24px; height: 1.5px;
+  background: var(--cream); transition: all 0.35s;
+}
+.hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+/* Mobile nav */
+.mobile-nav {
+  display: none; position: fixed; inset: 0;
+  background: var(--espresso);
+  z-index: 999;
+  flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 2rem;
+  opacity: 0; transition: opacity 0.4s;
+}
+.mobile-nav.open { opacity: 1; }
+.mobile-nav a {
+  color: var(--cream); text-decoration: none;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  letter-spacing: 0.05em;
+  transition: color 0.3s;
+}
+.mobile-nav a:hover { color: var(--caramel); }
+
+/* ─── HERO ─── */
+#hero {
+  min-height: 100vh;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 40%, rgba(200,128,58,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 20% 70%, rgba(184,92,56,0.08) 0%, transparent 50%),
+    linear-gradient(165deg, #1a0f07 0%, #2d1810 40%, #1a0f07 100%);
+}
+.hero-noise {
+  position: absolute; inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px;
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(200,128,58,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,128,58,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.hero-circles {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.hero-circle {
+  position: absolute; border-radius: 50%;
+  border: 1px solid rgba(200,128,58,0.12);
+  animation: heroFloat 8s ease-in-out infinite;
+}
+.hero-circle:nth-child(1) { width: 600px; height: 600px; top: -100px; right: -150px; animation-delay: 0s; }
+.hero-circle:nth-child(2) { width: 400px; height: 400px; bottom: -50px; left: -100px; animation-delay: 2s; }
+.hero-circle:nth-child(3) { width: 250px; height: 250px; top: 30%; right: 20%; animation-delay: 4s; }
+
+@keyframes heroFloat {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(3deg); }
+}
+
+.hero-content {
+  position: relative; z-index: 2;
+  text-align: center;
+  padding: 0 1.5rem;
+  max-width: 900px;
+}
+.hero-eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--caramel);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeUp 1s 3.2s forwards;
+  display: flex; align-items: center; justify-content: center; gap: 1rem;
+}
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: ''; display: inline-block; width: 40px; height: 1px;
+  background: var(--caramel); opacity: 0.6;
+}
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3.5rem, 10vw, 8rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+  opacity: 0;
+  animation: fadeUp 1s 3.5s forwards;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--caramel);
+  display: block;
+}
+.hero-desc {
+  margin-top: 2rem;
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
+  color: var(--blush);
+  max-width: 480px; margin-left: auto; margin-right: auto;
+  line-height: 1.7;
+  opacity: 0;
+  animation: fadeUp 1s 3.8s forwards;
+  margin-top: 2rem;
+}
+.hero-cta {
+  display: flex; gap: 1.2rem; justify-content: center;
+  margin-top: 3rem;
+  opacity: 0;
+  animation: fadeUp 1s 4.1s forwards;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--caramel), var(--rust));
+  color: var(--cream); border: none;
+  padding: 1rem 2.5rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem; letter-spacing: 0.2em;
+  text-transform: uppercase; text-decoration: none;
+  border-radius: 2px; cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative; overflow: hidden;
+}
+.btn-primary::after {
+  content: ''; position: absolute; inset: 0;
+  background: rgba(255,255,255,0.1);
+  transform: translateX(-100%) skewX(-15deg);
+  transition: transform 0.5s;
+}
+.btn-primary:hover::after { transform: translateX(200%) skewX(-15deg); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(200,128,58,0.35); }
+.btn-secondary {
+  background: transparent;
+  color: var(--cream); border: 1px solid rgba(245,239,230,0.3);
+  padding: 1rem 2.5rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem; letter-spacing: 0.2em;
+  text-transform: uppercase; text-decoration: none;
+  border-radius: 2px; cursor: pointer;
+  transition: all 0.3s;
+}
+.btn-secondary:hover {
+  border-color: var(--caramel); color: var(--caramel);
+  background: rgba(200,128,58,0.08);
+}
+.hero-badge {
+  position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  color: var(--blush); font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+  opacity: 0; animation: fadeUp 1s 4.5s forwards;
+}
+.hero-badge::after {
+  content: ''; display: block; width: 1px; height: 60px;
+  background: linear-gradient(to bottom, var(--caramel), transparent);
+  animation: scrollLine 2s 5s infinite;
+}
+@keyframes scrollLine {
+  0% { transform: scaleY(0); transform-origin: top; opacity:1; }
+  50% { transform: scaleY(1); transform-origin: top; opacity:1; }
+  51% { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity:0; }
+}
+
+/* ─── SECTIONS COMMON ─── */
+section { position: relative; }
+.section-label {
+  font-size: 0.72rem; letter-spacing: 0.45em;
+  text-transform: uppercase; color: var(--caramel);
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.section-label::before {
+  content: ''; display: inline-block; width: 30px; height: 1px;
+  background: var(--caramel);
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.1;
+  color: var(--cream);
+}
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ─── ABOUT / INTRO ─── */
+#about {
+  padding: 10rem 3rem;
+  max-width: 1200px; margin: 0 auto;
+}
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6rem;
+  align-items: center;
+}
+.about-visual {
+  position: relative;
+}
+.about-img-frame {
+  width: 100%; padding-bottom: 120%;
+  position: relative; overflow: hidden;
+  border-radius: 4px;
+}
+.about-img-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 30%, rgba(200,128,58,0.25) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 70%, rgba(184,92,56,0.2) 0%, transparent 50%),
+    linear-gradient(160deg, #2d1810, #1a0f07);
+  display: flex; align-items: center; justify-content: center;
+}
+.about-coffee-art {
+  font-size: 10rem;
+  opacity: 0.6;
+  animation: gentleSpin 20s linear infinite;
+  filter: sepia(1) hue-rotate(340deg) saturate(2);
+}
+@keyframes gentleSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.about-badge-corner {
+  position: absolute; bottom: -20px; right: -20px;
+  width: 120px; height: 120px;
+  background: var(--caramel);
+  border-radius: 50%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  color: var(--espresso);
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.about-badge-corner strong { font-size: 1.8rem; display: block; line-height: 1; }
+.about-badge-corner span { font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.about-text { padding-left: 1rem; }
+.about-text p {
+  color: var(--blush); line-height: 1.8;
+  margin-top: 1.5rem; font-size: 1.05rem;
+}
+.about-stats {
+  display: flex; gap: 2rem; margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(200,128,58,0.2);
+}
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.8rem; color: var(--caramel); line-height: 1;
+}
+.stat-label { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blush); margin-top: 0.3rem; }
+
+/* ─── ADVANTAGES ─── */
+#advantages {
+  padding: 8rem 3rem;
+  background: linear-gradient(to bottom, transparent, rgba(200,128,58,0.04), transparent);
+}
+.advantages-inner { max-width: 1200px; margin: 0 auto; }
+.advantages-header { text-align: center; margin-bottom: 5rem; }
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.adv-card {
+  position: relative; padding: 2.5rem;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(200,128,58,0.15);
+  border-radius: 4px; overflow: hidden;
+  transition: transform 0.4s ease, border-color 0.4s, box-shadow 0.4s;
+  cursor: default;
+}
+.adv-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(200,128,58,0.06) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.4s;
+}
+.adv-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(200,128,58,0.5);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.3), 0 0 0 1px rgba(200,128,58,0.1);
+}
+.adv-card:hover::before { opacity: 1; }
+.adv-icon {
+  font-size: 2.5rem; margin-bottom: 1.5rem;
+  display: block;
+  transition: transform 0.4s;
+}
+.adv-card:hover .adv-icon { transform: scale(1.1) rotate(-5deg); }
+.adv-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem; color: var(--cream);
+  margin-bottom: 0.8rem;
+}
+.adv-card p { color: var(--blush); line-height: 1.7; font-size: 0.92rem; }
+.adv-num {
+  position: absolute; top: 1.5rem; right: 1.5rem;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 4rem; color: rgba(200,128,58,0.06);
+  line-height: 1;
+  transition: color 0.4s;
+}
+.adv-card:hover .adv-num { color: rgba(200,128,58,0.12); }
+
+/* ─── SERVICES ─── */
+#services {
+  padding: 8rem 3rem;
+  max-width: 1200px; margin: 0 auto;
+}
+.services-header { margin-bottom: 4rem; }
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+.service-item {
+  position: relative; padding: 3rem 2rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(200,128,58,0.1);
+  overflow: hidden;
+  transition: all 0.5s;
+  cursor: default;
+  min-height: 280px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.service-bg {
+  position: absolute; inset: 0;
+  opacity: 0; transition: opacity 0.5s;
+}
+.service-item:nth-child(1) .service-bg { background: linear-gradient(135deg, rgba(200,128,58,0.15), rgba(26,15,7,0.5)); }
+.service-item:nth-child(2) .service-bg { background: linear-gradient(135deg, rgba(122,140,110,0.15), rgba(26,15,7,0.5)); }
+.service-item:nth-child(3) .service-bg { background: linear-gradient(135deg, rgba(184,92,56,0.15), rgba(26,15,7,0.5)); }
+.service-item:nth-child(4) .service-bg { background: linear-gradient(135deg, rgba(212,168,67,0.15), rgba(26,15,7,0.5)); }
+.service-item:nth-child(5) .service-bg { background: linear-gradient(135deg, rgba(200,128,58,0.12), rgba(26,15,7,0.5)); }
+.service-item:nth-child(6) .service-bg { background: linear-gradient(135deg, rgba(122,140,110,0.12), rgba(26,15,7,0.5)); }
+.service-item:hover .service-bg { opacity: 1; }
+.service-item:hover { transform: scale(1.02); z-index: 2; border-color: rgba(200,128,58,0.35); }
+.service-emoji { font-size: 2.2rem; margin-bottom: 1rem; display: block; }
+.service-item h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem; color: var(--cream); margin-bottom: 0.6rem;
+}
+.service-item p { color: var(--blush); font-size: 0.88rem; line-height: 1.65; }
+
+/* ─── MENU / ASSORTMENT ─── */
+#menu {
+  padding: 8rem 3rem;
+  background: rgba(200,128,58,0.04);
+}
+.menu-inner { max-width: 1200px; margin: 0 auto; }
+.menu-header { text-align: center; margin-bottom: 5rem; }
+.menu-tabs {
+  display: flex; justify-content: center; gap: 0.5rem;
+  margin-bottom: 3rem; flex-wrap: wrap;
+}
+.menu-tab {
+  background: none; border: 1px solid rgba(200,128,58,0.3);
+  color: var(--blush); padding: 0.6rem 1.5rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem; letter-spacing: 0.18em;
+  text-transform: uppercase; cursor: pointer;
+  border-radius: 2px; transition: all 0.3s;
+}
+.menu-tab.active, .menu-tab:hover {
+  background: var(--caramel); color: var(--espresso);
+  border-color: var(--caramel);
+}
+.menu-panel { display: none; }
+.menu-panel.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.menu-card {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(200,128,58,0.12);
+  border-radius: 4px; padding: 1.8rem;
+  transition: all 0.35s; position: relative; overflow: hidden;
+}
+.menu-card:hover {
+  border-color: rgba(200,128,58,0.4);
+  background: rgba(200,128,58,0.06);
+  transform: translateY(-4px);
+}
+.menu-card-icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; }
+.menu-card h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem; color: var(--cream); margin-bottom: 0.4rem;
+}
+.menu-card p { color: var(--blush); font-size: 0.85rem; line-height: 1.6; }
+.menu-card .price {
+  margin-top: 1rem; font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem; color: var(--caramel); letter-spacing: 0.05em;
+}
+
+/* ─── ATMOSPHERE / GALLERY ─── */
+#atmosphere {
+  padding: 8rem 0;
+  overflow: hidden;
+}
+.atm-header { text-align: center; padding: 0 3rem; margin-bottom: 4rem; }
+.marquee-track {
+  display: flex; gap: 1.5rem;
+  animation: marquee 20s linear infinite;
+  width: max-content;
+}
+.marquee-track:hover { animation-play-state: paused; }
+.marquee-item {
+  width: 280px; height: 200px;
+  flex-shrink: 0; border-radius: 4px; overflow: hidden;
+  position: relative;
+}
+.marquee-visual {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4rem;
+  position: relative;
+}
+.marquee-item:nth-child(1) .marquee-visual { background: linear-gradient(135deg, #3d1f0a, #6b3520); }
+.marquee-item:nth-child(2) .marquee-visual { background: linear-gradient(135deg, #1a2e1a, #2d4a2d); }
+.marquee-item:nth-child(3) .marquee-visual { background: linear-gradient(135deg, #2a1a0a, #4d3010); }
+.marquee-item:nth-child(4) .marquee-visual { background: linear-gradient(135deg, #1a1a2e, #2e2e4d); }
+.marquee-item:nth-child(5) .marquee-visual { background: linear-gradient(135deg, #2e1a1a, #4d2828); }
+.marquee-item:nth-child(6) .marquee-visual { background: linear-gradient(135deg, #1a2a1a, #284528); }
+.marquee-item:nth-child(7) .marquee-visual { background: linear-gradient(135deg, #2a2a1a, #4a4520); }
+.marquee-item:nth-child(8) .marquee-visual { background: linear-gradient(135deg, #1a1a1a, #333328); }
+.marquee-caption {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 1rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+  color: var(--cream); font-size: 0.8rem; letter-spacing: 0.1em;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 0.75rem)); }
+}
+
+/* ─── TESTIMONIALS ─── */
+#reviews {
+  padding: 8rem 3rem;
+  max-width: 1000px; margin: 0 auto;
+}
+.reviews-header { text-align: center; margin-bottom: 4rem; }
+.reviews-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.review-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(200,128,58,0.12);
+  border-radius: 4px; padding: 2rem;
+  transition: all 0.4s;
+  position: relative;
+}
+.review-card::before {
+  content: '"';
+  position: absolute; top: -10px; left: 20px;
+  font-family: 'Playfair Display', serif;
+  font-size: 5rem; color: var(--caramel); opacity: 0.2; line-height: 1;
+}
+.review-card:hover { transform: translateY(-5px); border-color: rgba(200,128,58,0.3); }
+.review-stars { color: var(--amber); font-size: 0.85rem; margin-bottom: 0.8rem; }
+.review-card p { color: var(--blush); line-height: 1.7; font-size: 0.92rem; font-style: italic; }
+.review-author { margin-top: 1.2rem; font-size: 0.8rem; color: var(--caramel); letter-spacing: 0.1em; }
+
+/* ─── MAP SECTION ─── */
+#location {
+  padding: 8rem 3rem;
+  max-width: 1200px; margin: 0 auto;
+}
+.location-grid {
+  display: grid; grid-template-columns: 1fr 1.5fr; gap: 4rem;
+  align-items: start;
+}
+.location-info h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem); color: var(--cream);
+  margin-bottom: 2rem;
+}
+.info-item {
+  display: flex; gap: 1rem; margin-bottom: 1.5rem;
+  align-items: flex-start;
+}
+.info-icon {
+  font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem;
+  width: 36px; height: 36px;
+  background: rgba(200,128,58,0.15);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.info-text strong { color: var(--caramel); font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; display: block; margin-bottom: 0.2rem; }
+.info-text span { color: var(--blush); font-size: 0.92rem; line-height: 1.6; }
+.hours-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; margin-top: 0.5rem; }
+.hours-row { color: var(--blush); font-size: 0.88rem; }
+.hours-row span:first-child { color: var(--cream); font-weight: 500; }
+.map-frame {
+  border-radius: 4px; overflow: hidden;
+  border: 1px solid rgba(200,128,58,0.2);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+  height: 450px;
+}
+.map-frame iframe {
+  width: 100%; height: 100%; border: none;
+  filter: grayscale(40%) sepia(10%);
+  transition: filter 0.4s;
+}
+.map-frame:hover iframe { filter: grayscale(0%) sepia(0%); }
+
+/* ─── FOOTER ─── */
+footer {
+  background: rgba(0,0,0,0.4);
+  border-top: 1px solid rgba(200,128,58,0.15);
+  padding: 4rem 3rem 2rem;
+}
+.footer-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid rgba(200,128,58,0.1);
+}
+.footer-brand .nav-logo { font-size: 1.8rem; }
+.footer-brand p { color: var(--blush); font-size: 0.9rem; line-height: 1.7; margin-top: 1rem; max-width: 300px; }
+.footer-col h4 {
+  font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--caramel); margin-bottom: 1.2rem;
+}
+.footer-col a {
+  display: block; color: var(--blush); text-decoration: none;
+  font-size: 0.9rem; margin-bottom: 0.6rem;
+  transition: color 0.3s;
+}
+.footer-col a:hover { color: var(--amber); }
+.footer-bottom {
+  max-width: 1200px; margin: 2rem auto 0;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 1rem;
+}
+.footer-bottom p { color: rgba(200,200,200,0.4); font-size: 0.8rem; }
+.social-links { display: flex; gap: 1rem; }
+.social-link {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(200,128,58,0.3);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  color: var(--blush); text-decoration: none; font-size: 0.85rem;
+  transition: all 0.3s;
+}
+.social-link:hover { background: var(--caramel); color: var(--espresso); border-color: var(--caramel); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 1024px) {
+  .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .services-grid { grid-template-columns: repeat(2, 1fr); }
+  .location-grid { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1/-1; }
+}
+@media (max-width: 768px) {
+  nav { padding: 1rem 1.5rem; }
+  nav.scrolled { padding: 0.8rem 1.5rem; }
+  .nav-links, .lang-switcher { display: none; }
+  .hamburger { display: flex; }
+  #about, #advantages, #services, #menu, #location, #reviews { padding: 5rem 1.5rem; }
+  .about-grid { gap: 2.5rem; }
+  .services-grid { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
+  .footer-bottom { flex-direction: column; text-align: center; }
+  .location-grid { gap: 2.5rem; }
+  .map-frame { height: 300px; }
+  .hero-cta { flex-direction: column; align-items: center; }
+}
+@media (max-width: 480px) {
+  .cards-grid { grid-template-columns: 1fr; }
+  .about-stats { gap: 1rem; }
+  .about-badge-corner { width: 90px; height: 90px; right: -10px; bottom: -10px; }
+  .about-badge-corner strong { font-size: 1.4rem; }
+}
+
+/* i18n */
+[data-lang] { display: none; }
+.lang-cs [data-lang="cs"],
+.lang-en [data-lang="en"],
+.lang-de [data-lang="de"],
+.lang-ru [data-lang="ru"] { display: block; }
+span[data-lang] { display: none; }
+.lang-cs span[data-lang="cs"],
+.lang-en span[data-lang="en"],
+.lang-de span[data-lang="de"],
+.lang-ru span[data-lang="ru"] { display: inline; }
+li[data-lang] { display: none; }
+.lang-cs li[data-lang="cs"],
+.lang-en li[data-lang="en"],
+.lang-de li[data-lang="de"],
+.lang-ru li[data-lang="ru"] { display: block; }
+</style>
+</head>
+<body class="lang-cs">
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-circles">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="loader-logo">Kaaba</div>
+  <div class="loader-sub">Kavárna · Wine Bar · Bistro</div>
+  <div class="loader-bar"></div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Ka<span>a</span>ba</a>
+  <ul class="nav-links">
+    <li><a href="#about" data-lang="cs">O nás</a><a href="#about" data-lang="en">About</a><a href="#about" data-lang="de">Über uns</a><a href="#about" data-lang="ru">О нас</a></li>
+    <li><a href="#advantages" data-lang="cs">Výhody</a><a href="#advantages" data-lang="en">Why Us</a><a href="#advantages" data-lang="de">Vorteile</a><a href="#advantages" data-lang="ru">Преимущества</a></li>
+    <li><a href="#services" data-lang="cs">Služby</a><a href="#services" data-lang="en">Services</a><a href="#services" data-lang="de">Angebote</a><a href="#services" data-lang="ru">Услуги</a></li>
+    <li><a href="#menu" data-lang="cs">Menu</a><a href="#menu" data-lang="en">Menu</a><a href="#menu" data-lang="de">Speisekarte</a><a href="#menu" data-lang="ru">Меню</a></li>
+    <li><a href="#location" data-lang="cs">Kde jsme</a><a href="#location" data-lang="en">Find Us</a><a href="#location" data-lang="de">Standort</a><a href="#location" data-lang="ru">Адрес</a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#about" onclick="closeMobile()">
+    <span data-lang="cs">O nás</span><span data-lang="en">About</span><span data-lang="de">Über uns</span><span data-lang="ru">О нас</span>
+  </a>
+  <a href="#advantages" onclick="closeMobile()">
+    <span data-lang="cs">Výhody</span><span data-lang="en">Why Us</span><span data-lang="de">Vorteile</span><span data-lang="ru">Преимущества</span>
+  </a>
+  <a href="#services" onclick="closeMobile()">
+    <span data-lang="cs">Služby</span><span data-lang="en">Services</span><span data-lang="de">Angebote</span><span data-lang="ru">Услуги</span>
+  </a>
+  <a href="#menu" onclick="closeMobile()">Menu</a>
+  <a href="#location" onclick="closeMobile()">
+    <span data-lang="cs">Kde jsme</span><span data-lang="en">Find Us</span><span data-lang="de">Standort</span><span data-lang="ru">Адрес</span>
+  </a>
+  <div class="lang-switcher" style="margin-top:1rem;">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+</div>
+
+<!-- ─── HERO ─── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-noise"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-circles">
+    <div class="hero-circle"></div>
+    <div class="hero-circle"></div>
+    <div class="hero-circle"></div>
+  </div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Mánesova 20 · Praha Vinohrady</p>
+    <h1 class="hero-title">
+      <span data-lang="cs">Kavárna<em>Kaaba</em></span>
+      <span data-lang="en">Café<em>Kaaba</em></span>
+      <span data-lang="de">Café<em>Kaaba</em></span>
+      <span data-lang="ru">Кафе<em>Kaaba</em></span>
+    </h1>
+    <p class="hero-desc">
+      <span data-lang="cs">Retro kavárna, wine bar a bistro v srdci Vinohrad. Perfektní káva, domácí limonády, výborná kuchyně.</span>
+      <span data-lang="en">Retro café, wine bar and bistro in the heart of Vinohrady. Perfect coffee, homemade lemonades, great food.</span>
+      <span data-lang="de">Retro-Café, Wine Bar und Bistro im Herzen von Vinohrady. Perfekter Kaffee, hausgemachte Limonaden, tolle Küche.</span>
+      <span data-lang="ru">Ретро-кафе, винный бар и бистро в сердце Виноград. Идеальный кофе, домашние лимонады, отличная кухня.</span>
+    </p>
+    <div class="hero-cta">
+      <a href="#menu" class="btn-primary">
+        <span data-lang="cs">Prohlédnout menu</span>
+        <span data-lang="en">View Menu</span>
+        <span data-lang="de">Speisekarte</span>
+        <span data-lang="ru">Меню</span>
+      </a>
+      <a href="#location" class="btn-secondary">
+        <span data-lang="cs">Jak nás najít</span>
+        <span data-lang="en">Find Us</span>
+        <span data-lang="de">Anfahrt</span>
+        <span data-lang="ru">Как добраться</span>
+      </a>
+    </div>
+  </div>
+  <div class="hero-badge">
+    <span data-lang="cs">Scroll</span>
+    <span data-lang="en">Scroll</span>
+    <span data-lang="de">Scrollen</span>
+    <span data-lang="ru">Далее</span>
+  </div>
+</section>
+
+<!-- ─── ABOUT ─── -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-img-frame">
+        <div class="about-img-bg">
+          <div class="about-coffee-art">☕</div>
+        </div>
+      </div>
+      <div class="about-badge-corner">
+        <strong>4.5</strong>
+        <span>Google</span>
+      </div>
+    </div>
+    <div class="about-text reveal">
+      <p class="section-label">
+        <span data-lang="cs">Náš příběh</span>
+        <span data-lang="en">Our Story</span>
+        <span data-lang="de">Unsere Geschichte</span>
+        <span data-lang="ru">Наша история</span>
+      </p>
+      <h2 class="section-title">
+        <span data-lang="cs">Místo, kde se čas zastavil</span>
+        <span data-lang="en">Where Time Stands Still</span>
+        <span data-lang="de">Wo die Zeit still steht</span>
+        <span data-lang="ru">Место, где остановилось время</span>
+      </h2>
+      <p data-lang="cs">Kavárna Kaaba je retro útočiště plné osobnosti, jen pár minut od Hlavního nádraží. Interiér ve stylu 50. let, bublinkový design a barevný nábytek z té doby vás přenese do jiné éry. Navrhl ho Noon Atelier a Totalfutral graphic design.</p>
+      <p data-lang="en">Kavárna Kaaba is a retro hideaway full of character, just minutes from Prague Main Station. A 50s-style interior, bubble design, and colorful period furniture transport you to another era. Designed by Noon Atelier and Totalfutral graphic design.</p>
+      <p data-lang="de">Kavárna Kaaba ist ein Retro-Refugium voller Charakter, nur wenige Minuten vom Hauptbahnhof entfernt. Ein 50er-Jahre-Interieur, Bubble-Design und farbenfrohe Einrichtung entführen Sie in eine andere Ära. Entworfen von Noon Atelier und Totalfutral.</p>
+      <p data-lang="ru">Kavárna Kaaba — ретро-убежище с характером, всего в нескольких минутах от Главного вокзала. Интерьер в стиле 50-х, пузырьковый дизайн и яркая мебель той эпохи перенесут вас в другое время. Дизайн — Noon Atelier и Totalfutral.</p>
+      <div class="about-stats">
+        <div class="stat"><div class="stat-num">4.4</div><div class="stat-label" data-lang="cs">Hodnocení</div><div class="stat-label" data-lang="en">Rating</div><div class="stat-label" data-lang="de">Bewertung</div><div class="stat-label" data-lang="ru">Рейтинг</div></div>
+        <div class="stat"><div class="stat-num">2100+</div><div class="stat-label" data-lang="cs">Recenzí</div><div class="stat-label" data-lang="en">Reviews</div><div class="stat-label" data-lang="de">Bewertungen</div><div class="stat-label" data-lang="ru">Отзывов</div></div>
+        <div class="stat"><div class="stat-num">16+</div><div class="stat-label" data-lang="cs">Let zkušeností</div><div class="stat-label" data-lang="en">Years Open</div><div class="stat-label" data-lang="de">Jahre offen</div><div class="stat-label" data-lang="ru">Лет работы</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ADVANTAGES ─── -->
+<section id="advantages">
+  <div class="advantages-inner">
+    <div class="advantages-header reveal">
+      <p class="section-label" style="justify-content:center">
+        <span data-lang="cs">Proč Kaaba</span>
+        <span data-lang="en">Why Kaaba</span>
+        <span data-lang="de">Warum Kaaba</span>
+        <span data-lang="ru">Почему Kaaba</span>
+      </p>
+      <h2 class="section-title">
+        <span data-lang="cs">Co nás dělá výjimečnými</span>
+        <span data-lang="en">What Makes Us Special</span>
+        <span data-lang="de">Was uns besonders macht</span>
+        <span data-lang="ru">Наши преимущества</span>
+      </h2>
+    </div>
+    <div class="cards-grid">
+      <div class="adv-card reveal">
+        <div class="adv-num">01</div>
+        <span class="adv-icon">☕</span>
+        <h3><span data-lang="cs">Prémiová káva</span><span data-lang="en">Premium Coffee</span><span data-lang="de">Premium-Kaffee</span><span data-lang="ru">Премиальный кофе</span></h3>
+        <p><span data-lang="cs">Italská káva, espresso blends a čerstvě pražená zrna. Největší výběr za nejlepší ceny v Praze.</span><span data-lang="en">Italian coffee, espresso blends and freshly roasted beans. Widest selection at the best prices in Prague.</span><span data-lang="de">Italienischer Kaffee, Espresso-Blends und frisch geröstete Bohnen. Größte Auswahl zu besten Preisen in Prag.</span><span data-lang="ru">Итальянский кофе, эспрессо-бленды и свежеобжаренные зерна. Лучший выбор по лучшим ценам в Праге.</span></p>
+      </div>
+      <div class="adv-card reveal">
+        <div class="adv-num">02</div>
+        <span class="adv-icon">🌿</span>
+        <h3><span data-lang="cs">Pokojové rostliny</span><span data-lang="en">Houseplants</span><span data-lang="de">Zimmerpflanzen</span><span data-lang="ru">Комнатные растения</span></h3>
+        <p><span data-lang="cs">Kavárna plná živé zeleně od stropu k podlaze. Naše pokojové rostliny jsou také k prodeji v e-shopu.</span><span data-lang="en">A café full of live greenery from floor to ceiling. Our houseplants are also available in our e-shop.</span><span data-lang="de">Ein Café voller lebendiger Pflanzen von Boden bis Decke. Auch in unserem Online-Shop erhältlich.</span><span data-lang="ru">Кафе, наполненное живыми растениями от пола до потолка. Также продаются в интернет-магазине.</span></p>
+      </div>
+      <div class="adv-card reveal">
+        <div class="adv-num">03</div>
+        <span class="adv-icon">🎨</span>
+        <h3><span data-lang="cs">Unikátní interiér</span><span data-lang="en">Unique Interior</span><span data-lang="de">Einzigartiges Interieur</span><span data-lang="ru">Уникальный интерьер</span></h3>
+        <p><span data-lang="cs">Retro nábytek z 50.–60. let, pastelové barvy stropu i podlahy. Každý detail byl pečlivě vybrán.</span><span data-lang="en">Retro furniture from the 50s–60s, pastel-colored ceiling and floor. Every detail carefully chosen.</span><span data-lang="de">Retro-Möbel aus den 50er–60er Jahren, Pastelldecke und -boden. Jedes Detail sorgfältig ausgewählt.</span><span data-lang="ru">Ретро-мебель 50–60-х годов, пастельные потолки и полы. Каждая деталь подобрана с заботой.</span></p>
+      </div>
+      <div class="adv-card reveal">
+        <div class="adv-num">04</div>
+        <span class="adv-icon">🍷</span>
+        <h3><span data-lang="cs">Wine Bar & Bistro</span><span data-lang="en">Wine Bar & Bistro</span><span data-lang="de">Wine Bar & Bistro</span><span data-lang="ru">Wine Bar & Bistro</span></h3>
+        <p><span data-lang="cs">Výběr českých vín, pivo z lokálních pivovarů, snídaně, oběd i večeře každý den.</span><span data-lang="en">Selection of Czech wines, beer from local breweries, breakfast, lunch and dinner every day.</span><span data-lang="de">Auswahl tschechischer Weine, Bier lokaler Brauereien, Frühstück, Mittag- und Abendessen täglich.</span><span data-lang="ru">Выбор чешских вин, пиво из местных пивоварен, завтрак, обед и ужин каждый день.</span></p>
+      </div>
+      <div class="adv-card reveal">
+        <div class="adv-num">05</div>
+        <span class="adv-icon">📍</span>
+        <h3><span data-lang="cs">Skvělá poloha</span><span data-lang="en">Great Location</span><span data-lang="de">Tolle Lage</span><span data-lang="ru">Отличное расположение</span></h3>
+        <p><span data-lang="cs">Pár minut od Hlavního nádraží, v srdci Vinohrad — nejživější čtvrti Prahy.</span><span data-lang="en">Minutes from the main train station, in the heart of Vinohrady — Prague's most vibrant district.</span><span data-lang="de">Minuten vom Hauptbahnhof, im Herzen von Vinohrady — Prags lebendigstem Viertel.</span><span data-lang="ru">Минуты от главного вокзала, в сердце Виноград — самого живого района Праги.</span></p>
+      </div>
+      <div class="adv-card reveal">
+        <div class="adv-num">06</div>
+        <span class="adv-icon">💻</span>
+        <h3><span data-lang="cs">Ideální pro práci</span><span data-lang="en">Perfect for Work</span><span data-lang="de">Ideal zum Arbeiten</span><span data-lang="ru">Для работы</span></h3>
+        <p><span data-lang="cs">Wi-Fi, příjemná atmosféra, tiché místo pro soustředění. Oblíbené místo studentů a pracujících.</span><span data-lang="en">Wi-Fi, cozy atmosphere, quiet space for focus. A favorite among students and professionals.</span><span data-lang="de">WLAN, gemütliche Atmosphäre, ruhiger Arbeitsort. Beliebt bei Studenten und Berufstätigen.</span><span data-lang="ru">Wi-Fi, уютная атмосфера, тихое место для работы. Любимое место студентов и профессионалов.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SERVICES ─── -->
+<section id="services">
+  <div class="services-header reveal">
+    <p class="section-label">
+      <span data-lang="cs">Co nabízíme</span>
+      <span data-lang="en">What We Offer</span>
+      <span data-lang="de">Was wir bieten</span>
+      <span data-lang="ru">Наши услуги</span>
+    </p>
+    <h2 class="section-title">
+      <span data-lang="cs">Naše služby</span>
+      <span data-lang="en">Our Services</span>
+      <span data-lang="de">Unsere Angebote</span>
+      <span data-lang="ru">Что мы предлагаем</span>
+    </h2>
+  </div>
+  <div class="services-grid reveal">
+    <div class="service-item">
+      <div class="service-bg"></div>
+      <span class="service-emoji">☕</span>
+      <h3><span data-lang="cs">Kavárna</span><span data-lang="en">Café</span><span data-lang="de">Café</span><span data-lang="ru">Кафе</span></h3>
+      <p><span data-lang="cs">Espresso, cappuccino, filtr, cold brew — připraveno s láskou a znalostí.</span><span data-lang="en">Espresso, cappuccino, filter, cold brew — prepared with love and expertise.</span><span data-lang="de">Espresso, Cappuccino, Filter, Cold Brew — mit Liebe und Fachkenntnis zubereitet.</span><span data-lang="ru">Эспрессо, капучино, фильтр, холодный кофе — с любовью и знанием дела.</span></p>
+    </div>
+    <div class="service-item">
+      <div class="service-bg"></div>
+      <span class="service-emoji">🍷</span>
+      <h3>Wine Bar</h3>
+      <p><span data-lang="cs">Výběr kvalitních českých vín, importovaných lahví a šumivých aperitivů.</span><span data-lang="en">Selection of quality Czech wines, imported bottles and sparkling aperitifs.</span><span data-lang="de">Auswahl hochwertiger tschechischer Weine, importierter Flaschen und prickelnder Aperitifs.</span><span data-lang="ru">Выбор качественных чешских вин, импортных бутылок и игристых аперитивов.</span></p>
+    </div>
+    <div class="service-item">
+      <div class="service-bg"></div>
+      <span class="service-emoji">🥗</span>
+      <h3>Bistro</h3>
+      <p><span data-lang="cs">Polévky, vejce, sendviče, saláty. Snídaně celý den, oběd i večeře.</span><span data-lang="en">Soups, eggs, sandwiches, salads. Breakfast all day, lunch and dinner too.</span><span data-lang="de">Suppen, Eier, Sandwiches, Salate. Frühstück den ganzen Tag, Mittag- und Abendessen.</span><span data-lang="ru">Супы, яйца, сэндвичи, салаты. Завтрак весь день, обед и ужин.</span></p>
+    </div>
+    <div class="service-item">
+      <div class="service-bg"></div>
+      <span class="service-emoji">🎂</span>
+      <h3><span data-lang="cs">Dezerty</span><span data-lang="en">Desserts</span><span data-lang="de">Desserts</span><span data-lang="ru">Десерты</span></h3>
+      <p><span data-lang="cs">Mrkvový dort, medovník, croissanty, sušenky — domácí a každý den čerstvé.</span><span data-lang="en">Carrot cake, honey cake, croissants, cookies — homemade and fresh every day.</span><span data-lang="de">Karottenkuchen, Honigkuchen, Croissants, Kekse — hausgemacht und täglich frisch.</span><span data-lang="ru">Морковный торт, медовик, круассаны, печенье — домашнее, свежее каждый день.</span></p>
+    </div>
+    <div class="service-item">
+      <div class="service-bg"></div>
+      <span class="service-emoji">🌱</span>
+      <h3><span data-lang="cs">Rostliny</span><span data-lang="en">Plants</span><span data-lang="de">Pflanzen</span><span data-lang="ru">Растения</span></h3>
+      <p><span data-lang="cs">Prodej pokojových rostlin v kavárně i v e-shopu. Nejlepší zelení pro váš domov.</span><span data-lang="en">Houseplants for sale in the café and online shop. The best greenery for your home.</span><span data-lang="de">Zimmerpflanzen zum Kauf im Café und Online-Shop. Die beste Bepflanzung für Ihr Zuhause.</span><span data-lang="ru">Комнатные растения в кафе и интернет-магазине. Лучшая зелень для вашего дома.</span></p>
+    </div>
+    <div class="service-item">
+      <div class="service-bg"></div>
+      <span class="service-emoji">🏠</span>
+      <h3><span data-lang="cs">Terasa & venkovní sezení</span><span data-lang="en">Terrace & outdoor</span><span data-lang="de">Terrasse & Außenbereich</span><span data-lang="ru">Терраса</span></h3>
+      <p><span data-lang="cs">Venkovní sezení v klidné ulici. Ideální pro teplé dny a večery.</span><span data-lang="en">Outdoor seating on a quiet street. Perfect for warm days and evenings.</span><span data-lang="de">Außenbestuhlung in einer ruhigen Straße. Ideal für warme Tage und Abende.</span><span data-lang="ru">Открытые сидения на тихой улице. Идеально для тёплых дней и вечеров.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── MENU ─── -->
+<section id="menu">
+  <div class="menu-inner">
+    <div class="menu-header reveal">
+      <p class="section-label" style="justify-content:center">
+        <span data-lang="cs">Assortiment</span>
+        <span data-lang="en">Assortment</span>
+        <span data-lang="de">Sortiment</span>
+        <span data-lang="ru">Ассортимент</span>
+      </p>
+      <h2 class="section-title">
+        <span data-lang="cs">Naše menu</span>
+        <span data-lang="en">Our Menu</span>
+        <span data-lang="de">Unsere Speisekarte</span>
+        <span data-lang="ru">Наше меню</span>
+      </h2>
+    </div>
+    <div class="menu-tabs">
+      <button class="menu-tab active" onclick="switchTab('coffee')">
+        <span data-lang="cs">Káva</span><span data-lang="en">Coffee</span><span data-lang="de">Kaffee</span><span data-lang="ru">Кофе</span>
+      </button>
+      <button class="menu-tab" onclick="switchTab('food')">
+        <span data-lang="cs">Jídlo</span><span data-lang="en">Food</span><span data-lang="de">Essen</span><span data-lang="ru">Еда</span>
+      </button>
+      <button class="menu-tab" onclick="switchTab('drinks')">
+        <span data-lang="cs">Nápoje</span><span data-lang="en">Drinks</span><span data-lang="de">Getränke</span><span data-lang="ru">Напитки</span>
+      </button>
+      <button class="menu-tab" onclick="switchTab('sweets')">
+        <span data-lang="cs">Sladkosti</span><span data-lang="en">Sweets</span><span data-lang="de">Süßes</span><span data-lang="ru">Сладкое</span>
+      </button>
+    </div>
+    <div id="tab-coffee" class="menu-panel active">
+      <div class="menu-card"><span class="menu-card-icon">☕</span><h4>Espresso</h4><p data-lang="cs">Jednoduchá dokonalost. Silné italské espresso.</p><p data-lang="en">Simple perfection. Strong Italian espresso.</p><p data-lang="de">Einfache Perfektion. Starker italienischer Espresso.</p><p data-lang="ru">Простое совершенство. Крепкий итальянский эспрессо.</p><div class="price">45 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🥛</span><h4>Cappuccino</h4><p data-lang="cs">Espresso s jemnou mléčnou pěnou a velvety texturou.</p><p data-lang="en">Espresso with silky milk foam and velvety texture.</p><p data-lang="de">Espresso mit seidiger Milchschaum und samtiger Textur.</p><p data-lang="ru">Эспрессо с нежной молочной пеной и бархатной текстурой.</p><div class="price">60 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🧋</span><h4>Latte</h4><p data-lang="cs">Velký a krémový latte s perfektní rovnováhou espresso a mléka.</p><p data-lang="en">Large and creamy latte with perfect espresso-to-milk balance.</p><p data-lang="de">Großer und cremiger Latte mit perfekter Espresso-Milch-Balance.</p><p data-lang="ru">Большой кремовый латте с идеальным балансом эспрессо и молока.</p><div class="price">70 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🧊</span><h4>Cold Brew</h4><p data-lang="cs">24hodinová extrakce za studena. Hladký a osvěžující.</p><p data-lang="en">24-hour cold extraction. Smooth and refreshing.</p><p data-lang="de">24-Stunden-Kaltextraktion. Weich und erfrischend.</p><p data-lang="ru">24-часовая холодная экстракция. Мягкий и освежающий.</p><div class="price">85 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🌿</span><h4>Ovomaltina</h4><p data-lang="cs">Legendární Ovaltine s 13 vitamíny, přírodními minerály a sladem.</p><p data-lang="en">Legendary Ovaltine with 13 vitamins, natural minerals and malt.</p><p data-lang="de">Legendäres Ovaltine mit 13 Vitaminen, natürlichen Mineralien und Malz.</p><p data-lang="ru">Легендарный Овальтин с 13 витаминами, минералами и солодом.</p><div class="price">75 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🍵</span><h4>Čaj / Tea</h4><p data-lang="cs">Výběr prémiovych čajů — zelený, černý, ovocný, bylinný.</p><p data-lang="en">Selection of premium teas — green, black, fruit, herbal.</p><p data-lang="de">Auswahl an Premium-Tees — grün, schwarz, Früchte, Kräuter.</p><p data-lang="ru">Подборка премиальных чаев — зелёный, чёрный, фруктовый, травяной.</p><div class="price">55 Kč</div></div>
+    </div>
+    <div id="tab-food" class="menu-panel">
+      <div class="menu-card"><span class="menu-card-icon">🥚</span><h4>Vejce <span data-lang="en">Eggs</span><span data-lang="de">Eier</span><span data-lang="ru">Яйца</span></h4><p data-lang="cs">Vejce do skla, míchaná vajíčka nebo vejce Benedict. Snídaně celý den.</p><p data-lang="en">Soft-boiled, scrambled or eggs Benedict. Breakfast all day long.</p><p data-lang="de">Wachsweich, Rührei oder Eggs Benedict. Frühstück den ganzen Tag.</p><p data-lang="ru">Яйца в стакане, скрэмбл или Бенедикт. Завтрак весь день.</p><div class="price">140–185 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🥪</span><h4>Sendviče <span data-lang="en">Sandwiches</span><span data-lang="de">Sandwiches</span><span data-lang="ru">Сэндвичи</span></h4><p data-lang="cs">Tousty, bagety a croissanty s vybranou náplní. Čerstvé každý den.</p><p data-lang="en">Toasts, bagels and croissants with selected fillings. Fresh every day.</p><p data-lang="de">Toast, Bagels und Croissants mit ausgewählten Füllungen. Täglich frisch.</p><p data-lang="ru">Тосты, бублики и круассаны с различными начинками. Свежие каждый день.</p><div class="price">120–160 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🥗</span><h4>Saláty <span data-lang="en">Salads</span><span data-lang="de">Salate</span><span data-lang="ru">Салаты</span></h4><p data-lang="cs">Sezónní saláty se zeleninou, vejci nebo prosciuttem. Vegetariánsky dostupné.</p><p data-lang="en">Seasonal salads with vegetables, eggs or prosciutto. Vegetarian available.</p><p data-lang="de">Saisonsalate mit Gemüse, Eiern oder Prosciutto. Vegetarisch verfügbar.</p><p data-lang="ru">Сезонные салаты с овощами, яйцами или прошутто. Есть вегетарианские.</p><div class="price">130–170 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🍲</span><h4>Polévky <span data-lang="en">Soups</span><span data-lang="de">Suppen</span><span data-lang="ru">Супы</span></h4><p data-lang="cs">Denní polévka dle sezóny. Čerstvá, domácí, výživná.</p><p data-lang="en">Daily soup according to season. Fresh, homemade, nourishing.</p><p data-lang="de">Tagessuppe nach Saison. Frisch, hausgemacht, nahrhaft.</p><p data-lang="ru">Суп дня по сезону. Свежий, домашний, питательный.</p><div class="price">90 Kč</div></div>
+    </div>
+    <div id="tab-drinks" class="menu-panel">
+      <div class="menu-card"><span class="menu-card-icon">🍺</span><h4><span data-lang="cs">Pivo</span><span data-lang="en">Beer</span><span data-lang="de">Bier</span><span data-lang="ru">Пиво</span></h4><p data-lang="cs">Pivo z lokálních pražských pivovarů. Točené i lahvové.</p><p data-lang="en">Beer from local Prague breweries. Draught and bottled.</p><p data-lang="de">Bier aus lokalen Prager Brauereien. Vom Fass und in Flaschen.</p><p data-lang="ru">Пиво из местных пражских пивоварен. Разливное и бутылочное.</p><div class="price">55–80 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🍷</span><h4><span data-lang="cs">Víno</span><span data-lang="en">Wine</span><span data-lang="de">Wein</span><span data-lang="ru">Вино</span></h4><p data-lang="cs">Výběr moravských a zahraničních vín. Sklenice i láhve.</p><p data-lang="en">Selection of Moravian and international wines. By glass or bottle.</p><p data-lang="de">Auswahl mährischer und internationaler Weine. Glas oder Flasche.</p><p data-lang="ru">Выбор моравских и международных вин. По бокалу или бутылке.</p><div class="price">od 75 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🍋</span><h4><span data-lang="cs">Domácí limonády</span><span data-lang="en">Homemade Lemonades</span><span data-lang="de">Hausgemachte Limonaden</span><span data-lang="ru">Домашние лимонады</span></h4><p data-lang="cs">Bio nebo domácí limonády s čerstvými bylinkami a ovocem.</p><p data-lang="en">Organic or homemade lemonades with fresh herbs and fruit.</p><p data-lang="de">Bio- oder hausgemachte Limonaden mit frischen Kräutern und Früchten.</p><p data-lang="ru">Органические или домашние лимонады со свежими травами и фруктами.</p><div class="price">75 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🥤</span><h4><span data-lang="cs">Šťávy & Soft drinky</span><span data-lang="en">Juices & Soft Drinks</span><span data-lang="de">Säfte & Softdrinks</span><span data-lang="ru">Соки и безалкогольные</span></h4><p data-lang="cs">Čerstvé džusy, minerální voda a nealkoholické nápoje.</p><p data-lang="en">Fresh juices, mineral water and non-alcoholic beverages.</p><p data-lang="de">Frische Säfte, Mineralwasser und alkoholfreie Getränke.</p><p data-lang="ru">Свежие соки, минеральная вода и безалкогольные напитки.</p><div class="price">35–65 Kč</div></div>
+    </div>
+    <div id="tab-sweets" class="menu-panel">
+      <div class="menu-card"><span class="menu-card-icon">🥕</span><h4><span data-lang="cs">Mrkvový dort</span><span data-lang="en">Carrot Cake</span><span data-lang="de">Karottenkuchen</span><span data-lang="ru">Морковный торт</span></h4><p data-lang="cs">Vlhký a aromatický mrkvový dort s krémovým sýrem. Oblíbený hit.</p><p data-lang="en">Moist and aromatic carrot cake with cream cheese frosting. A fan favorite.</p><p data-lang="de">Feuchter und aromatischer Karottenkuchen mit Frischkäse-Topping. Ein Favorit.</p><p data-lang="ru">Влажный ароматный морковный торт с кремом из сливочного сыра. Хит!</p><div class="price">95 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🍯</span><h4><span data-lang="cs">Medovník</span><span data-lang="en">Honey Cake</span><span data-lang="de">Honigkuchen</span><span data-lang="ru">Медовик</span></h4><p data-lang="cs">Tradiční medovník s jemným krémem. Klasika české kavárny.</p><p data-lang="en">Traditional honey cake with delicate cream. A Czech café classic.</p><p data-lang="de">Traditioneller Honigkuchen mit feiner Creme. Ein tschechisches Café-Klassiker.</p><p data-lang="ru">Традиционный медовик с нежным кремом. Классика чешского кафе.</p><div class="price">90 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🥐</span><h4>Croissant</h4><p data-lang="cs">Zlatavý croissant — plain nebo s máslem a džemem. Každý den čerstvý.</p><p data-lang="en">Golden croissant — plain or with butter and jam. Fresh every day.</p><p data-lang="de">Goldiger Croissant — pur oder mit Butter und Marmelade. Täglich frisch.</p><p data-lang="ru">Золотой круассан — чистый или с маслом и джемом. Свежий каждый день.</p><div class="price">65 Kč</div></div>
+      <div class="menu-card"><span class="menu-card-icon">🍨</span><h4>Sundae</h4><p data-lang="cs">Kopečkové zmrzliny s toppingy, sirupy a šlehačkou.</p><p data-lang="en">Scooped ice cream with toppings, syrups and whipped cream.</p><p data-lang="de">Eiskugeln mit Toppings, Sirup und Schlagsahne.</p><p data-lang="ru">Мороженое с топпингами, сиропами и взбитыми сливками.</p><div class="price">110 Kč</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ATMOSPHERE ─── -->
+<section id="atmosphere">
+  <div class="atm-header reveal">
+    <p class="section-label" style="justify-content:center">
+      <span data-lang="cs">Atmosféra</span>
+      <span data-lang="en">Atmosphere</span>
+      <span data-lang="de">Atmosphäre</span>
+      <span data-lang="ru">Атмосфера</span>
+    </p>
+    <h2 class="section-title">
+      <span data-lang="cs">Pocítěte naše kouzlo</span>
+      <span data-lang="en">Feel Our Magic</span>
+      <span data-lang="de">Erleben Sie unsere Magie</span>
+      <span data-lang="ru">Почувствуйте нашу магию</span>
+    </h2>
+  </div>
+  <div class="marquee-track">
+    <div class="marquee-item"><div class="marquee-visual">☕<div class="marquee-caption">Espresso Bar</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">🌿<div class="marquee-caption">Living Walls</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">🎨<div class="marquee-caption">Retro Design</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">🍷<div class="marquee-caption">Wine Selection</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">🥗<div class="marquee-caption">Fresh Bistro</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">🎵<div class="marquee-caption">Good Vibes</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">🌸<div class="marquee-caption">Cozy Corner</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">✨<div class="marquee-caption">Since 2009</div></div></div>
+    <!-- duplicate for infinite loop -->
+    <div class="marquee-item"><div class="marquee-visual">☕<div class="marquee-caption">Espresso Bar</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">🌿<div class="marquee-caption">Living Walls</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">🎨<div class="marquee-caption">Retro Design</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">🍷<div class="marquee-caption">Wine Selection</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">🥗<div class="marquee-caption">Fresh Bistro</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">🎵<div class="marquee-caption">Good Vibes</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">🌸<div class="marquee-caption">Cozy Corner</div></div></div>
+    <div class="marquee-item"><div class="marquee-visual">✨<div class="marquee-caption">Since 2009</div></div></div>
+  </div>
+</section>
+
+<!-- ─── REVIEWS ─── -->
+<section id="reviews">
+  <div class="reviews-header reveal">
+    <p class="section-label" style="justify-content:center">
+      <span data-lang="cs">Co říkají hosté</span>
+      <span data-lang="en">What Guests Say</span>
+      <span data-lang="de">Was Gäste sagen</span>
+      <span data-lang="ru">Отзывы гостей</span>
+    </p>
+    <h2 class="section-title">
+      <span data-lang="cs">Recenze</span>
+      <span data-lang="en">Reviews</span>
+      <span data-lang="de">Bewertungen</span>
+      <span data-lang="ru">Отзывы</span>
+    </h2>
+  </div>
+  <div class="reviews-grid">
+    <div class="review-card reveal">
+      <div class="review-stars">★★★★★</div>
+      <p data-lang="cs">"Toto je moje oblíbené místo v Praze. Personál mluví anglicky, ceny jsou nízké, pivo a káva jsou dobré. Otevřeno každý den do pozdní noci."</p>
+      <p data-lang="en">"This has been my local café for two years. The staff speak English, prices are low, beer and coffee are good. Open every day until late."</p>
+      <p data-lang="de">"Dies ist seit zwei Jahren mein Stammcafé. Das Personal spricht Englisch, die Preise sind niedrig, Bier und Kaffee sind gut. Täglich bis spät geöffnet."</p>
+      <p data-lang="ru">"Это моё любимое кафе в Праге уже два года. Персонал говорит по-английски, цены низкие, пиво и кофе хороши. Открыто каждый день допоздна."</p>
+      <div class="review-author">— TripAdvisor</div>
+    </div>
+    <div class="review-card reveal">
+      <div class="review-stars">★★★★★</div>
+      <p data-lang="cs">"Skvělý design a atmosféra, místní to milují. Jídlo a nápoje jsou výborné, jsou tu vegetariánské možnosti a personál je otevřený."</p>
+      <p data-lang="en">"Great design and atmosphere, locals love it. Drinks and food are great, vegetarian options available, staff open to custom orders."</p>
+      <p data-lang="de">"Toller Design und Atmosphäre, die Einheimischen lieben es. Essen und Getränke sind toll, vegetarische Optionen vorhanden."</p>
+      <p data-lang="ru">"Отличный дизайн и атмосфера, местные обожают это место. Еда и напитки отличные, есть вегетарианские варианты."</p>
+      <div class="review-author">— TripAdvisor</div>
+    </div>
+    <div class="review-card reveal">
+      <div class="review-stars">★★★★☆</div>
+      <p data-lang="cs">"Jedna z nejlepších kaváren v Praze. Sed na barevném nábytku ze šedesátých let. Italská káva a dobré croissanty. Zkuste to!"</p>
+      <p data-lang="en">"One of the best places in Prague to sit on colourful furniture from the sixties. Italian coffee and good croissants. Highly recommend!"</p>
+      <p data-lang="de">"Einer der besten Orte in Prag, um auf bunten Möbeln aus den Sechzigern zu sitzen. Italienischer Kaffee und gute Croissants."</p>
+      <p data-lang="ru">"Одно из лучших мест в Праге — яркая мебель шестидесятых, итальянский кофе и отличные круассаны."</p>
+      <div class="review-author">— TripAdvisor</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── LOCATION ─── -->
+<section id="location">
+  <div class="location-grid">
+    <div class="location-info reveal">
+      <p class="section-label">
+        <span data-lang="cs">Kde nás najdete</span>
+        <span data-lang="en">Where to Find Us</span>
+        <span data-lang="de">Wo Sie uns finden</span>
+        <span data-lang="ru">Где нас найти</span>
+      </p>
+      <h2 class="section-title">
+        <span data-lang="cs">Kavárna<br>Kaaba</span>
+        <span data-lang="en">Kavárna<br>Kaaba</span>
+        <span data-lang="de">Kavárna<br>Kaaba</span>
+        <span data-lang="ru">Kavárna<br>Kaaba</span>
+      </h2>
+      <div class="info-item" style="margin-top:2rem">
+        <div class="info-icon">📍</div>
+        <div class="info-text">
+          <strong><span data-lang="cs">Adresa</span><span data-lang="en">Address</span><span data-lang="de">Adresse</span><span data-lang="ru">Адрес</span></strong>
+          <span>Mánesova 1624/20, 120 00 Praha 2, Vinohrady</span>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">📞</div>
+        <div class="info-text">
+          <strong><span data-lang="cs">Telefon</span><span data-lang="en">Phone</span><span data-lang="de">Telefon</span><span data-lang="ru">Телефон</span></strong>
+          <span>+420 222 254 021 | +420 775 613 295</span>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">✉️</div>
+        <div class="info-text">
+          <strong>Email</strong>
+          <span>kavarna@kaaba.cz</span>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">🕐</div>
+        <div class="info-text">
+          <strong><span data-lang="cs">Otevírací doba</span><span data-lang="en">Opening Hours</span><span data-lang="de">Öffnungszeiten</span><span data-lang="ru">Часы работы</span></strong>
+          <div class="hours-grid">
+            <span class="hours-row"><span data-lang="cs">Po–Pá</span><span data-lang="en">Mon–Fri</span><span data-lang="de">Mo–Fr</span><span data-lang="ru">Пн–Пт</span></span>
+            <span class="hours-row">8:00 – 24:00</span>
+            <span class="hours-row"><span data-lang="cs">Sobota</span><span data-lang="en">Saturday</span><span data-lang="de">Samstag</span><span data-lang="ru">Суббота</span></span>
+            <span class="hours-row">9:00 – 24:00</span>
+            <span class="hours-row"><span data-lang="cs">Neděle</span><span data-lang="en">Sunday</span><span data-lang="de">Sonntag</span><span data-lang="ru">Воскресенье</span></span>
+            <span class="hours-row">10:00 – 23:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">🌐</div>
+        <div class="info-text">
+          <strong>Web</strong>
+          <span><a href="http://www.kaaba.cz" style="color:var(--caramel);text-decoration:none;">www.kaaba.cz</a></span>
+        </div>
+      </div>
+    </div>
+    <div class="map-frame reveal">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.1234567!2d14.436953!3d50.078617!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b948fd22f2811%3A0x53dd330caabcc6e6!2sKav%C3%A1rna%20Kaaba!5e0!3m2!1scs!2scz!4v1699999999999!5m2!1scs!2scz"
+        allowfullscreen=""
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="#hero" class="nav-logo">Ka<span style="color:var(--caramel)">a</span>ba</a>
+      <p data-lang="cs">Retro kavárna, wine bar a bistro v srdci pražských Vinohrad. Místo, kde čas běží jinak.</p>
+      <p data-lang="en">Retro café, wine bar and bistro in the heart of Prague's Vinohrady. A place where time runs differently.</p>
+      <p data-lang="de">Retro-Café, Wine Bar und Bistro im Herzen von Prags Vinohrady. Ein Ort, wo die Zeit anders läuft.</p>
+      <p data-lang="ru">Ретро-кафе, винный бар и бистро в сердце пражских Виноград. Место, где время течёт иначе.</p>
+    </div>
+    <div class="footer-col">
+      <h4><span data-lang="cs">Menu</span><span data-lang="en">Menu</span><span data-lang="de">Speisekarte</span><span data-lang="ru">Меню</span></h4>
+      <a href="#menu" data-lang="cs">Káva & čaj</a><a href="#menu" data-lang="en">Coffee & tea</a><a href="#menu" data-lang="de">Kaffee & Tee</a><a href="#menu" data-lang="ru">Кофе и чай</a>
+      <a href="#menu" data-lang="cs">Jídlo</a><a href="#menu" data-lang="en">Food</a><a href="#menu" data-lang="de">Essen</a><a href="#menu" data-lang="ru">Еда</a>
+      <a href="#menu" data-lang="cs">Nápoje</a><a href="#menu" data-lang="en">Drinks</a><a href="#menu" data-lang="de">Getränke</a><a href="#menu" data-lang="ru">Напитки</a>
+      <a href="#menu" data-lang="cs">Dezerty</a><a href="#menu" data-lang="en">Desserts</a><a href="#menu" data-lang="de">Desserts</a><a href="#menu" data-lang="ru">Десерты</a>
+    </div>
+    <div class="footer-col">
+      <h4><span data-lang="cs">Kontakt</span><span data-lang="en">Contact</span><span data-lang="de">Kontakt</span><span data-lang="ru">Контакты</span></h4>
+      <a href="tel:+420222254021">+420 222 254 021</a>
+      <a href="mailto:kavarna@kaaba.cz">kavarna@kaaba.cz</a>
+      <a href="http://www.kaaba.cz" target="_blank">kaaba.cz</a>
+      <a href="#location">Mánesova 20, Praha 2</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Kavárna Kaaba · Praha Vinohrady</p>
+    <div class="social-links">
+      <a href="https://www.facebook.com/p/Kav%C3%A1rna-Kaaba-100057285895043/" class="social-link" target="_blank">f</a>
+      <a href="https://www.instagram.com/kavarnakaaba/" class="social-link" target="_blank">ig</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ─── CURSOR ───
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+function animateRing() {
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+document.querySelectorAll('a,button,.adv-card,.menu-card,.service-item,.review-card').forEach(el => {
+  el.addEventListener('mouseenter', ()=>{ cursor.style.width='20px'; cursor.style.height='20px'; ring.style.width='50px'; ring.style.height='50px'; });
+  el.addEventListener('mouseleave', ()=>{ cursor.style.width='12px'; cursor.style.height='12px'; ring.style.width='36px'; ring.style.height='36px'; });
+});
+
+// ─── NAVBAR SCROLL ───
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 60); });
+
+// ─── REVEAL ON SCROLL ───
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((e,i) => { if(e.isIntersecting){ setTimeout(()=>e.target.classList.add('visible'), i*100); } });
+}, { threshold: 0.1 });
+reveals.forEach(r => observer.observe(r));
+
+// ─── MENU TABS ───
+function switchTab(id) {
+  document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ─── LANGUAGE ───
+function setLang(lang) {
+  document.body.className = 'lang-'+lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.lang-btn').forEach(b => { if(b.textContent.trim().toLowerCase()===lang) b.classList.add('active'); });
+}
+
+// ─── MOBILE NAV ───
+let mobileOpen = false;
+function toggleMobile() {
+  mobileOpen = !mobileOpen;
+  const mn = document.getElementById('mobileNav');
+  const hb = document.getElementById('hamburger');
+  if(mobileOpen) { mn.style.display='flex'; setTimeout(()=>mn.classList.add('open'),10); hb.classList.add('open'); }
+  else { mn.classList.remove('open'); hb.classList.remove('open'); setTimeout(()=>mn.style.display='none',400); }
+}
+function closeMobile() { mobileOpen=true; toggleMobile(); }
+
+// ─── PARALLAX HERO ───
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  document.querySelector('.hero-content').style.transform = `translateY(${y*0.25}px)`;
+  document.querySelector('.hero-bg').style.transform = `translateY(${y*0.1}px)`;
+});
+</script>
+</body>
+</html>
